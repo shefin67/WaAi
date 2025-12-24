@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Login - WhatsApp Session Manager</title>
+    <link rel="stylesheet" href="css/whatsapp.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Include the same sidebar as index.html -->
+        <!-- Main content for QR login -->
+        <div class="main-content">
+            <div class="qr-container">
+                <div class="qr-card">
+                    <h1 class="qr-title">QR Code Login</h1>
+                    <p class="qr-subtitle">Scan this QR code with WhatsApp on your phone to connect a new session</p>
+                    
+                    <div class="qr-display">
+                        <img id="qr-code" src="" alt="QR Code">
+                    </div>
+                    
+                    <div id="session-info" class="session-info-display" style="display: none;">
+                        <h4>Session Created</h4>
+                        <p><strong>ID:</strong> <span id="session-id"></span></p>
+                        <p><strong>Status:</strong> <span id="session-status">CONNECTING</span></p>
+                    </div>
+                    
+                    <div class="qr-instructions">
+                        <h3>How to connect:</h3>
+                        <ol>
+                            <li>Open WhatsApp on your phone</li>
+                            <li>Tap <strong>Settings</strong> → <strong>Linked Devices</strong></li>
+                            <li>Tap <strong>Link a Device</strong></li>
+                            <li>Point your phone at this QR code</li>
+                            <li>Wait for connection confirmation</li>
+                        </ol>
+                    </div>
+                    
+                    <button id="create-qr-btn" class="btn btn-primary btn-block">
+                        <i class="fas fa-qrcode"></i> Generate QR Code
+                    </button>
+                    
+                    <a href="/login-phone" class="btn btn-secondary btn-block mt-20">
+                        <i class="fas fa-mobile-alt"></i> Use Phone Number Instead
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('create-qr-btn').addEventListener('click', async function() {
+            const btn = this;
+            const originalText = btn.innerHTML;
+            
+            try {
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Session...';
+                btn.disabled = true;
+                
+                // Create new session
+                const session = await createSession('qr', 'QR Session');
+                
+                // Show session info
+                document.getElementById('session-info').style.display = 'block';
+                document.getElementById('session-id').textContent = session.sessionId;
+                
+                // Setup QR listener
+                setupQRListener(session.sessionId);
+                
+                showToast('Session created. QR code will appear shortly.', 'info');
+                
+            } catch (error) {
+                console.error('Error:', error);
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
